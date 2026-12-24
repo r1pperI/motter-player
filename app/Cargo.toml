@@ -1,0 +1,33 @@
+[package]
+name = "motter-app"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+iana-time-zone = "0.1.65"
+image = { version = "0.25", default-features = false, features = ["png"], optional = true }
+motter-core = { version = "0.1.0", path = "../crates/core" }
+motter-player-engine = { version = "0.1.0", path = "../crates/player" }
+motter-ui = { version = "0.1.0", path = "../crates/ui" }
+rfd = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", optional = true }
+tokio = { version = "1", features = ["rt-multi-thread", "time"] }
+
+[dev-dependencies]
+serde_json = "1"
+tempfile = "3.27.0"
+
+[features]
+# Draws every screen into shots/: cargo run -p motter-app --features pictures -- --pictures
+pictures = ["dep:image", "dep:serde_json"]
+
+[target."cfg(windows)".dependencies]
+windows = { version = "0.62", features = ["Foundation", "Media", "Storage_Streams", "Win32_Foundation", "Win32_Media_MediaFoundation", "Win32_System_Com_StructuredStorage", "Win32_System_LibraryLoader", "Win32_System_Variant", "Win32_System_WinRT", "Win32_UI_Shell"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_Globalization", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_Security", "Win32_System_LibraryLoader", "Win32_Graphics_Gdi"] }
+
+[target."cfg(not(windows))".dependencies]
+libc = "0.2.192"

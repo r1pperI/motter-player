@@ -1,0 +1,29 @@
+name: Помилка / Bug / Ошибка
+description: Щось не працює · Something does not work · Что-то не работает
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Пишіть українською, English або русском. **Never post your Soloist key, password or sign-in code here.**
+  - type: textarea
+    id: what
+    attributes:
+      label: Що сталося / What happened / Что произошло
+      description: Що ви натиснули і що побачили. Знімок екрана допоможе. · What you pressed and what you saw. A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: debug
+    attributes:
+      label: Дані для помилки / Debug info / Данные об ошибке
+      description: Settings → About → Copy debug info
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Система / System / Система
+      options: [Windows 11, Windows 10, macOS]
+    validations:
+      required: true

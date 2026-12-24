@@ -1,0 +1,82 @@
+name: Build
+
+# Tests every push on Windows and on a Mac and leaves the packages on the page of the run. A tag
+# such as v0.1.0 also publishes them.
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    env:
+      RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.100.1
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked --workspace --no-fail-fast
+      - run: cargo build --locked --release -p motter-app
+      - name: Inno Setup
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $setup = "$env:RUNNER_TEMP\inno.exe"
+          Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe -OutFile $setup -UseBasicParsing
+          if ((Get-FileHash $setup).Hash -ne '8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0') { throw 'Inno Setup is not the expected file.' }
+          Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /ALLUSERS' -Wait
+      - name: Package
+        shell: powershell
+        run: ./scripts/package-windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            dist/*.exe
+            dist/THIRD_PARTY_LICENSES.txt
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.100.1
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked --workspace --no-fail-fast
+      - run: cargo build --locked --release -p motter-app
+      - run: bash scripts/package-macos.sh target/release/motter-app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag is the version of the program
+        run: test "$GITHUB_REF_NAME" = "v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: files
+      - run: cd files && sha256sum *.exe *.dmg > SHA256SUMS.txt
+      - run: gh release create "$GITHUB_REF_NAME" files/* --title "Motter Player ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

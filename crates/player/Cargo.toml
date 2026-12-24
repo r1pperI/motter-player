@@ -1,0 +1,23 @@
+[package]
+name = "motter-player-engine"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+cpal = "0.18.2"
+futures-util = "0.3.34"
+motter-core = { version = "0.1.0", path = "../core" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+symphonia = { version = "0.6.1", default-features = false, features = ["opt-simd", "all-meta", "mp3", "aac", "alac", "isomp4", "flac", "ogg", "vorbis", "wav", "pcm"] }
+tokio = { version = "1.55.0", features = ["rt", "net", "sync", "time", "macros"] }
+tokio-tungstenite = "0.30.0"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+[target."cfg(windows)".dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading"] }

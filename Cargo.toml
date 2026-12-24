@@ -1,0 +1,22 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/player", "crates/ui", "app"]
+
+[workspace.package]
+version = "0.1.0"
+license = "MIT"
+repository = "https://github.com/r1pperI/motter-player"
+edition = "2024"
+publish = false
+
+[profile.dev]
+debug = "line-tables-only"
+
+# Drawing and decoding are too slow to work with otherwise.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = true

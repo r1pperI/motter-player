@@ -1,0 +1,12 @@
+/tools/
+/target/
+/dist/
+/shots/
+*.log
+
+# Never part of the project.
+soloist
+soloist.exe
+soloist.key
+session.json
+credentials/
