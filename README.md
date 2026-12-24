@@ -1,14 +1,18 @@
-<img src="emblem/motter.png" width="96" align="right" alt="">
+<div align="center">
 
-# Motter Player
+<img src="emblem/motter.png" width="128" alt="">
 
-[![Build](https://github.com/r1pperI/motter-player/actions/workflows/build.yml/badge.svg)](https://github.com/r1pperI/motter-player/actions/workflows/build.yml)
+<h1>Motter Player</h1>
 
-[English](README.en.md) · [Русский](README.ru.md)
+<p>Легкий плеєр для Spotify на комп'ютері. Чорний, помаранчевий, без зайвого.</p>
 
-Легкий плеєр для Spotify на комп'ютері. Чорний, помаранчевий, без зайвого.
+<p><a href="https://github.com/r1pperI/motter-player/releases/latest"><b>Завантажити для Windows і Mac</b></a></p>
 
-**[Завантажити для Windows і Mac](https://github.com/r1pperI/motter-player/releases/latest)**
+<p><a href="https://github.com/r1pperI/motter-player/actions/workflows/build.yml"><img src="https://github.com/r1pperI/motter-player/actions/workflows/build.yml/badge.svg?branch=main" alt="Build"></a></p>
+
+<p><a href="README.en.md">English</a> · <a href="README.ru.md">Русский</a></p>
+
+</div>
 
 ![Головна сторінка](docs/pictures/home.png)
 
