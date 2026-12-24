@@ -29,6 +29,8 @@ pub struct Shell {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+// Only Windows has the tray so far.
+#[cfg_attr(not(windows), allow(dead_code))]
 pub enum Wanted {
     Show,
     TogglePause,

@@ -287,7 +287,9 @@ mod tests {
         let write = |t: &str| t.chars().map(|c| key(Key::Other, Some(&c.to_string()), false, false)).collect::<Vec<_>>();
         assert!(frame(write("Пока не"), &mut text).changed);
         assert_eq!(text, "Пока не");
-        frame(vec![key(Key::Backspace, None, true, false)], &mut text);
+        // A whole word: with Option on a Mac, with Ctrl elsewhere.
+        let mac = cfg!(target_os = "macos");
+        frame(vec![Event::Key(KeyPress { key: Key::Backspace, text: None, command: !mac, shift: false, alt: mac, again: false })], &mut text);
         assert_eq!(text, "Пока ");
         frame(vec![key(Key::Home, None, false, false), key(Key::Right, None, false, true), key(Key::Letter('x'), None, true, false)], &mut text);
         assert_eq!(text, "ока ");

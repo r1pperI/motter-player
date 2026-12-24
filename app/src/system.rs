@@ -1,7 +1,10 @@
 //! What the system knows: its language, the date, starting with it, and one running copy.
 
+#[cfg(windows)]
 use crate::shell::Wanted;
+#[cfg(windows)]
 use motter_core::brand;
+#[cfg(windows)]
 use std::sync::mpsc::Sender;
 
 /// Year, month and day where the user is.

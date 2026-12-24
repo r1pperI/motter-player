@@ -822,6 +822,8 @@ mod tests {
         inactive: bool,
         /// Other releases Spotify plays instead.
         relinked: Vec<(String, String)>,
+        /// How often a song ran to its end with nothing after it.
+        ran_out: usize,
         log: Vec<String>,
         out: Vec<Value>,
     }
@@ -927,6 +929,7 @@ mod tests {
                         let out = {
                             let mut fake = server.lock().unwrap();
                             if fake.since.is_some() && fake.position() >= LENGTH {
+                                fake.ran_out += usize::from(fake.by_hand.is_empty() && fake.rest.is_empty());
                                 fake.next();
                             }
                             std::mem::take(&mut fake.out)
@@ -1056,7 +1059,9 @@ mod tests {
         let first = rig.plays("a");
         rig.until("two rounds", |s| s.finished_serial >= first.finished_serial + 2 && s.position_ms < 500);
         assert_eq!(title(&rig.player.snapshot()), "a");
-        assert_eq!(rig.count("play a"), 1);
+        // Started once. A computer that was too busy to go back in time starts it anew, once each time.
+        let ran_out = rig.fake.lock().unwrap().ran_out;
+        assert_eq!(rig.count("play a"), 1 + ran_out);
         rig.player.set_repeat(RepeatMode::Context);
         rig.plays("b");
         rig.plays("a");
