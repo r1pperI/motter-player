@@ -52,6 +52,7 @@ Without Premium you can only play your own files.
 
 The program has no paid signature, so the system warns before the first start:
 
+- **The browser** may say that the file is not commonly downloaded. In Edge point at the file, press "…", then "Keep".
 - **Windows:** press "More info", then "Run anyway".
 - **Mac:** open System Settings → Privacy & Security and press "Open Anyway". The Mac version is built and tested automatically, but nobody has tried it by hand yet.
 
@@ -72,7 +73,7 @@ On a Mac press Command instead of Ctrl.
 
 ## Your data
 
-Your sign-in and the Soloist key are stored encrypted on your computer. The program collects no statistics. It looks for lyrics at Spotify and at lrclib.net, which only gets the title, artist, album and length. When it starts, it asks GitHub whether there is a new version.
+Your sign-in and the Soloist key are stored encrypted on your computer. The program collects no statistics. It looks for lyrics at Spotify and at lrclib.net, which only gets the title, artist, album and length. When it starts, it asks GitHub whether there is a new version. More in the [privacy policy](PRIVACY.md).
 
 ## Building
 
@@ -82,6 +83,10 @@ You need Rust 1.100.1.
     cargo build --release -p motter-app
 
 How to take part is in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Code signing policy
+
+The files are not signed yet. How they will be signed, and by whom, is in the [code signing policy](CODE_SIGNING.md).
 
 ## License
 

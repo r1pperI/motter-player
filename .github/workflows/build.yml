@@ -21,6 +21,9 @@ jobs:
     runs-on: windows-2025
     env:
       RUSTFLAGS: -C target-feature=+crt-static
+      # Only published versions, and only after SignPath Foundation accepted the project and its
+      # values were entered in the settings of this project on GitHub. See CODE_SIGNING.md.
+      SIGN: ${{ startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.100.1
@@ -38,9 +41,62 @@ jobs:
           Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe -OutFile $setup -UseBasicParsing
           if ((Get-FileHash $setup).Hash -ne '8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0') { throw 'Inno Setup is not the expected file.' }
           Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /ALLUSERS' -Wait
-      - name: Package
+      - name: The program
         shell: powershell
-        run: ./scripts/package-windows.ps1
+        run: ./scripts/package-windows.ps1 -Part Program
+      - name: Hand over the program to be signed
+        id: unsigned-program
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-program
+          path: dist/*-windows-x86_64.exe
+          if-no-files-found: error
+          retention-days: 1
+      - name: Sign the program
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          artifact-configuration-slug: program
+          github-artifact-id: ${{ steps.unsigned-program.outputs.artifact-id }}
+          # Every signature waits for the owner's yes.
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: signed
+      - name: The Setup with the program in it
+        shell: powershell
+        run: |
+          if ($env:SIGN -eq 'true') { ./scripts/take-signed.ps1 }
+          ./scripts/package-windows.ps1 -Part Setup
+      - name: Hand over the setup to be signed
+        id: unsigned-setup
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-setup
+          path: dist/*-setup.exe
+          if-no-files-found: error
+          retention-days: 1
+      - name: Sign the setup
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          artifact-configuration-slug: setup
+          github-artifact-id: ${{ steps.unsigned-setup.outputs.artifact-id }}
+          # Every signature waits for the owner's yes.
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: signed
+      - name: Take the signed Setup
+        if: env.SIGN == 'true'
+        shell: powershell
+        run: ./scripts/take-signed.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: windows
@@ -75,9 +131,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: The tag is the version of the program
         run: test "$GITHUB_REF_NAME" = "v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+      # By name, so that the files that were handed over to be signed stay out.
       - uses: actions/download-artifact@v4
         with:
-          merge-multiple: true
+          name: windows
+          path: files
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos
           path: files
       - run: cd files && sha256sum *.exe *.dmg > SHA256SUMS.txt
       - run: gh release create "$GITHUB_REF_NAME" files/* --title "Motter Player ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md

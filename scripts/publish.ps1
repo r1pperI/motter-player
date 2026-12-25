@@ -5,7 +5,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'env.ps1')
 Set-Location (Split-Path -Parent $PSScriptRoot)
 if (git status --short) { throw 'Commit first.' }
-$own = 'CLAUDE.md', 'START-RU.txt', 'PROGRESS.md', 'own', 'screens', 'docs/program.md', 'docs/spotify.md'
+$own = 'CLAUDE.md', 'START-RU.txt', 'PROGRESS.md', 'own', 'notes', 'screens', 'docs/program.md', 'docs/spotify.md'
 $env:GIT_INDEX_FILE = "$pwd\tools\publish.index"
 try {
     git read-tree HEAD

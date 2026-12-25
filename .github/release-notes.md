@@ -12,5 +12,5 @@
 
 - You need Spotify Premium and Spotify Soloist, which the program gets from Spotify.
 - **The Mac version was built and tested automatically, but nobody has tried it by hand on a Mac yet.** Please tell us how it works.
-- The files have no paid signature, so Windows and macOS warn before the first start. The README says what to do.
+- The files are not signed yet, so the browser, Windows and macOS warn before the first start. The README says what to do. See also the [code signing policy](https://github.com/r1pperI/motter-player/blob/main/CODE_SIGNING.md) and the [privacy policy](https://github.com/r1pperI/motter-player/blob/main/PRIVACY.md).
 - This is not an official Spotify program.
